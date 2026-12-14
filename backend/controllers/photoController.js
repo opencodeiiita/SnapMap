@@ -265,11 +265,7 @@ export const deletePhoto = async (req, res) => {
 
     console.log("Deleting image:", imageUrl);
 
-    // 1. Delete from Azure
-    await deleteFromAzure(imageUrl);
-    console.log("✅ Deleted from Azure");
-
-    // 2. Find affected photos
+    // 1. Find affected photos first — they must belong to the requester
     const photos = await Photo.find({
       clerkUserId: req.userId,
       $or: [
@@ -277,6 +273,14 @@ export const deletePhoto = async (req, res) => {
         { imageUrl: { $in: [imageUrl] } },
       ],
     });
+
+    if (photos.length === 0) {
+      return res.status(404).json({ message: "Photo not found" });
+    }
+
+    // 2. Delete from Azure only after ownership is verified
+    await deleteFromAzure(imageUrl);
+    console.log("✅ Deleted from Azure");
 
     // 3. Fix DB properly
     for (const photo of photos) {
