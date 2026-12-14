@@ -1,0 +1,18 @@
+Name: Rithikroshini
+
+OpenCode Feedback
+
+I had a great experience participating in OpenCode. This event helped me learn GitHub, pull requests, and open-source contribution workflows.
+
+Things I liked:
+- Beginner-friendly issues
+- Easy contribution process
+- Helpful community support
+
+Suggestions:
+- More beginner documentation
+- More detailed issue descriptions
+
+Rating: 9/10
+
+Thank you to the organizers and maintainers for this opportunity.
