@@ -48,8 +48,9 @@ router.get("/all-photos", getAllPhotos);
 router.get("/nearby", getNearbyPhotos);
 
 router.get("/get-user-photos", authMiddleware, getUserPhotos);
-router.get("/get-user-photos/:clerkId", getUserPhotos);
+router.get("/get-user-photos/:clerkId", authMiddleware, getUserPhotos);
 
 router.delete("/deletePhoto", authMiddleware, deletePhoto);
 
 export default router;
+

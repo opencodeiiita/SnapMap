@@ -107,12 +107,18 @@ export const getAllPhotos = async (req, res) => {
 
 // api/v1/photos/get-user-photos/:clerkId
 export const getUserPhotos = async (req, res) => {
-  const clerkId = req.params.clerkId;
+  const clerkId = req.params.clerkId || req.userId;
 
   console.log(`GET user-photos - ClerkId: ${clerkId}`)
 
   if (!clerkId) {
     return res.status(400).json({ message: "Invalid clerkId" });
+  }
+
+  // A caller may only read their own photos. Without this check any clerkId in
+  // the URL returned that user's photo URLs to whoever asked.
+  if (clerkId !== req.userId) {
+    return res.status(403).json({ message: "Forbidden: not your photos" });
   }
 
   try {
@@ -376,4 +382,5 @@ export const uploadPhotos = async (req, res) => {
   }
 
 };
+
 
