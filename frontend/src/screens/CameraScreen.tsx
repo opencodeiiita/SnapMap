@@ -107,7 +107,7 @@ export default function CameraScreen({
 
       try {
         const location = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Balanced,
+          accuracy: Location.Accuracy.Highest,
         });
 
         navigation.navigate("UploadConfirmationScreen", {
@@ -155,7 +155,7 @@ export default function CameraScreen({
         );
       } else {
         try {
-          location = await Location.getCurrentPositionAsync({});
+          location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Highest });
         } catch (error) {
           Alert.alert("Location error", "Unable to fetch your location.");
         }
