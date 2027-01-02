@@ -1,0 +1,40 @@
+Issue 32 - Improve Map Accuracy (research by sumitjp07)
+
+Current behaviour found in the code
+- MapScreen.tsx and HomeScreen.tsx called Location.getCurrentPositionAsync()
+  with no options, so expo-location used its default (Balanced) accuracy.
+- CameraScreen.tsx explicitly requested Location.Accuracy.Balanced.
+- Balanced accuracy can return a network/Wi-Fi based fix that is hundreds of
+  metres off, which is why the map marker and photo coordinates can drift
+  away from the actual spot on campus.
+
+Approach implemented in this PR
+- Request Location.Accuracy.Highest in MapScreen, HomeScreen and
+  CameraScreen so the device uses GPS-grade fixes for the map marker, the
+  nearby-photo centre and the coordinates attached to a captured photo.
+- This stays inside expo-location, so it works in Expo Go with no native
+  rebuild and no new dependency.
+
+Alternatives considered
+- Location.Accuracy.BestForNavigation: even more aggressive, but it is
+  intended for turn-by-turn navigation, drains more battery, and on iOS it
+  can keep the GPS radio hot; Highest is the better default for pinning a
+  photo on a campus map.
+- react-native-geolocation-service / @react-native-community/geolocation:
+  can give raw GPS with a distance filter, but they are native modules, so
+  they need a development build and would break the Expo Go workflow the
+  project currently uses.
+- watchPositionAsync with an accuracy threshold (accept a fix only when
+  coords.accuracy <= 20 m, otherwise keep waiting): a good next step for
+  the camera screen, but it changes the capture flow, so it should be
+  tested on a real device before merging.
+
+Trade-offs and testing notes
+- Highest accuracy takes a little longer for the first fix and uses more
+  battery while a fix is being obtained; the calls here are one-shot, not
+  continuous tracking, so the cost is bounded.
+- Verified in a Codespace by inspecting every getCurrentPositionAsync call
+  site before and after the change (grep output in the PR description).
+- Not verified on a physical device in this environment; a maintainer
+  device test (compare coords.accuracy indoors vs outdoors, before/after)
+  is still recommended before relying on the improvement.

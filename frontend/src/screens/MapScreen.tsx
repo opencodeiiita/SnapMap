@@ -105,7 +105,7 @@ const MapScreen = ({ navigation }: ScreenProps<"MapScreen">) => {
       try {
         const { status } = await Location.requestForegroundPermissionsAsync();
         if (status === "granted") {
-          const loc = await Location.getCurrentPositionAsync();
+          const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Highest });
           coords = {
             latitude: loc.coords.latitude,
             longitude: loc.coords.longitude,
